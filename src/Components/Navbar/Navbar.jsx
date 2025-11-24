@@ -7,15 +7,18 @@ import searchwt from '../../assets/search.svg'
 import { useAuthState } from  'react-firebase-hooks/auth'
 import { auth } from '../Firebase/Firebase'
 import addBtn from '../../assets/addButton.png'
+import { useTheme } from '../Context/Theme';
 
 const Navbar = (props) => {
 
     const [user] = useAuthState(auth)
     const {toggleModal, toggleModalSell} = props
 
+    const {toggle} = useTheme();
+
     return (
-        <div>  
-            <nav className='fixed z-50 w-full overflow-auto p-2 pl-3 pr-3 shadow-md bg-slate-100 border-b-4 border-solid border-b-white'>
+        <div style={ toggle? {backgroundColor:'#000'}: {backgroundColor:'#fff'} } >  
+            <nav className='fixed z-50 w-full overflow-auto p-2 pl-3 pr-3 shadow-md border-b-4 border-solid border-b-white'>
                 <img src={logo} alt="" className='w-12' />
                 <div className='relative location-search ml-5'>
                     <img src={search} alt="" className='absolute top-4 left-2 w-5' />
@@ -41,7 +44,7 @@ const Navbar = (props) => {
                 </div>
 
                 {!user ? (
-                    <p className='font-bold underline ml-5 cursor-pointer' style={{color: '#002f34'}}>Login</p>
+                    <p onClick={toggleModal} className='font-bold underline ml-5 cursor-pointer' style={{color: '#002f34'}}>Login</p>
                 ) : (
                     <div className='relative'>
                         <p style={{color: '#002f34'}} className='font-bold ml-5 cursor-pointer'>{user.displayName?.split(' ')[0] }</p>

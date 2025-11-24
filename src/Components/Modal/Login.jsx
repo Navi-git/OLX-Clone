@@ -8,6 +8,7 @@ import close from '../../assets/close.svg'
 import google from '../../assets/google.png'
 import { signInWithPopup } from 'firebase/auth';
 import { auth, provider } from '../Firebase/Firebase';
+import { toast } from 'react-toastify';
 
 
 const Login = ({toggleModal, status}) => {
@@ -17,8 +18,10 @@ const Login = ({toggleModal, status}) => {
             const result = await signInWithPopup(auth ,provider);
             toggleModal();
             console.log('User',result.user);
+            toast.success(`${result.user.displayName?.split(' ')[0]} is Logged In`);
         } catch (error) {
             console.log(error); 
+            toast.error('Some error logging in.');
         }
     }
 

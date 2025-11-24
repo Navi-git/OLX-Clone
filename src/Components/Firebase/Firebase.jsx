@@ -2,6 +2,7 @@ import { initializeApp } from "firebase/app";
 import {getAuth, GoogleAuthProvider} from 'firebase/auth'
 import { collection, getFirestore, getDocs } from "firebase/firestore";
 import {getStorage} from 'firebase/storage'
+import { toast } from 'react-toastify';
 
 const firebaseConfig = {
   apiKey: "AIzaSyDQsUSa2dfrEE27-zY41J1VI8vIx792Klc",
@@ -26,7 +27,7 @@ const fetchFromFireStore = async () => {
             id:doc.id,
             ...doc.data()
         }))
-        console.log('Fetched products from Firestore',productList)
+        console.log('Fetched products from Firestore',productList);
         return productList
     } catch (error) {
         console.log("Error fetching procducts from FireStore: ", error)

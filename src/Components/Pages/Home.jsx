@@ -5,8 +5,10 @@ import Sell from '../Modal/Sell';
 import Card from '../Card/Card';
 import { fetchFromFireStore } from '../Firebase/Firebase';
 import { ItemsContext } from '../Context/Item';
+import { useTheme } from '../Context/Theme';
 
 const Home = () => {
+    const {toggle} = useTheme();
 
     const [openModal, setModal] = useState(false);
     const [openModalSell, setModalSell] = useState(false);
@@ -16,6 +18,7 @@ const Home = () => {
     }
 
     const toggleModalSell = () =>{setModalSell(!openModalSell)}
+    
     const itemsCtx = ItemsContext(); // refers to context values;
     
     useEffect(()=>{
@@ -33,7 +36,7 @@ const Home = () => {
     },[itemsCtx.items]);
 
     return (
-        <div>
+        <div style={ toggle ? {backgroundColor:'#000'}: {backgroundColor:'#fff'} }>
             <Navbar toggleModal={toggleModal} toggleModalSell={toggleModalSell}/>
             <Login toggleModal = {toggleModal} status={openModal} />
             <Sell setItems={(itemsCtx).setItems} toggleModalSell={toggleModalSell} status={openModalSell} />

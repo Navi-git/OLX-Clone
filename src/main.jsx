@@ -5,9 +5,11 @@ import App from './App.jsx'
 import {AuthProvider} from './Components/Context/Auth.jsx'
 import { ItemContextProvider } from './Components/Context/Item.jsx'
 import { BrowserRouter } from "react-router-dom";
+import { ThemeProvider } from './Components/Context/Theme.jsx'
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
+  <ThemeProvider>
   <ItemContextProvider>
   <AuthProvider>
   <StrictMode>
@@ -15,8 +17,6 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>
   </AuthProvider>
   </ItemContextProvider>
+  </ThemeProvider>
   </BrowserRouter>
-
-
-
 )

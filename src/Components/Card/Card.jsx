@@ -1,11 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Favorite from '../../assets/favorite.svg'
+import { useTheme } from '../Context/Theme';
 
 const Card = ({items}) => {
+    const {toggle, setToggle} = useTheme();
     return (
         <div className='p-10 px-5 sm:px-15 md:px-30 lg:px-40 min-h-screen'>
              <h1 style={{ color: '#002f34' }} className="text-2xl">Fresh recommendations</h1>
+             <button onClick={()=>setToggle(!toggle)}>Theme</button>
+             
             <div className='grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 pt-5' >
                 {items.map((item)=>(
                     <Link to={'/details'}

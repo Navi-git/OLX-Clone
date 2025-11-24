@@ -7,6 +7,7 @@ import { fetchFromFireStore, firestore } from '../Firebase/Firebase';
 import fileUpload from '../../assets/fileUpload.svg';
 import loading from '../../assets/loading.gif';
 import close from '../../assets/close.svg';
+import { toast } from 'react-toastify';
 
 const Sell = (props) => {
     const {toggleModalSell,status,setItems} = props;
@@ -14,15 +15,24 @@ const Sell = (props) => {
     const [category, setCategory] = useState('');
     const [price, setPrice] = useState(0);
     const [description, setDescription] = useState('');
-
     const [submitting, setSubmitting] = useState(false);
-
     const [image,setImage] = useState(null);
+
     const auth = UserAuth();
 
     const handleImageUpload = (event)=>{
-        if(event.target.files) setImage(event.target.files[0])
-    }
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const validTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+        if(!validTypes.includes(file.type)){
+            toast.error('Only PNG, JPG or JPEG files are allowed.');
+            event.target.value = '';
+            return;
+        }
+
+        setImage(file)
+    };
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -31,6 +41,33 @@ const Sell = (props) => {
             alert('Please login to continue');
             return;
         }
+
+        const trimmedTitle = title.trim();
+        const trimmedCategory = category.trim();
+        const trimmedPrice = String(price).trim();
+        const trimmedDescription = description.trim(); 
+
+
+        if(!trimmedTitle || !trimmedCategory || !trimmedPrice || !trimmedDescription){
+            toast.error('All fields are required!');
+            return;
+        }
+
+        if(/^\s*$/.test(title) || /^\s*$/.test(category) || /^\s*$/.test(description)){
+            toast.error('Fields cannot contain only spaces.');
+            return;
+        }
+
+        if(isNaN(trimmedPrice) || Number(trimmedPrice)<=0){
+            toast.error('Price must be a valid positive number.');
+            return;
+        }
+
+        if(!image){
+            toast.error('Please upload an image.');
+            return;
+        }
+
         setSubmitting(true)
 
         const readImageAsDataUrl = (file)=>{
@@ -51,50 +88,45 @@ const Sell = (props) => {
             try {
                 imageUrl = await readImageAsDataUrl(image)
             } catch (error) {
-                console.log(error)
-                alert('failed to read image.');
+                console.log(error);
+                toast.error('Failed to read image file.');
+                setSubmitting(false);
                 return;
             }
         }
 
-        const trimmedTitle = title.trim();
-        const trimmedCategory = category.trim();
-        const trimmedPrice = price.trim();
-        const trimmedDescription = description.trim(); 
-
-
-        if(!trimmedTitle || !trimmedCategory || !trimmedPrice || !trimmedDescription){
-            alert('All fields are required.');
-            setSubmitting(false);
-            return;
-        }
 
         try {
-            
-            await addDoc(collection(firestore,'Products'),{
-                title,
-                category,
-                price,
-                description,
+            await addDoc(collection(firestore, 'Products'), {
+                title: trimmedTitle,
+                category: trimmedCategory,
+                price: Number(trimmedPrice),
+                description: trimmedDescription,
                 imageUrl,
-                userId:auth.user.uid,
-                userName:auth.user.displayName || 'Anonymous',
-                createAt:new Date().toDateString(),
+                userId: auth.user.uid,
+                userName: auth.user.displayName || 'Anonymous',
+                createdAt: new Date().toDateString(),
             });
 
+            toast.success('Product listed successfully! 🎉');
             setImage(null);
+            setTitle('');
+            setCategory('');
+            setPrice('');
+            setDescription('');
+
             const datas = await fetchFromFireStore();
             setItems(datas);
             toggleModalSell();
 
         } catch (error) {
             console.log(error);
-            alert('failed to add items to the firestore.');
+            toast.error('Failed to add product to Firestore.');
         } finally {
             setSubmitting(false);
         }
 
-            }
+        };
     return (
         <div>
             <Modal theme={{
@@ -116,10 +148,10 @@ const Sell = (props) => {
                         <p className='font-bold text-lg mb-3'>Sell Item</p>
 
                         <form onSubmit={handleSubmit} >
-                            <Input setInput={setTitle} placeholder='Title' />
-                            <Input setInput={setCategory} placeholder='category' />
-                            <Input setInput={setPrice} placeholder='Price' />
-                            <Input setInput={setDescription} placeholder='Description' />
+                            <Input setInput={setTitle} placeholder='Title' value={title} />
+                            <Input setInput={setCategory} placeholder='category' value={category} />
+                            <Input setInput={setPrice} placeholder='Price'  value={price} />
+                            <Input setInput={setDescription} placeholder='Description' value={description} />
 
                             <div className='pt-2 w-full relative'>
 
@@ -144,7 +176,7 @@ const Sell = (props) => {
                             </div>
                             
                             {
-                            submitting? (
+                            submitting ? (
                                 <div  className="w-full flex h-14 justify-center pt-4 pb-2">
                                     <img className="w-32 object-cover" src={loading} alt="" />
 

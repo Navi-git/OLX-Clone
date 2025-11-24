@@ -22,7 +22,6 @@ export const ItemContextProvider = ({children}) =>{
                 console.log(error,'error fetching products.');
             }
         }
-
         fetchItmesFfromFireStore();
     },[]);
 
@@ -35,4 +34,5 @@ export const ItemContextProvider = ({children}) =>{
         </context.Provider>
         </>
     )
+
 }
